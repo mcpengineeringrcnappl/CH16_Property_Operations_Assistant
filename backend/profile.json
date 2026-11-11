@@ -1,0 +1,225 @@
+{
+  "chapter": 16,
+  "title": "Property Operations Assistant",
+  "concept": "MCP Host Integration and Model/Tool Interaction",
+  "domain": "Real Estate",
+  "policy": "Host retains model orchestration and UX server never assumes authority to choose model or bypass host approval.",
+  "entities": [
+    "Property",
+    "unit",
+    "lease",
+    "tenant reference",
+    "work order",
+    "vendor"
+  ],
+  "capabilities": [
+    {
+      "name": "maintenance_request_draft",
+      "description": "Prepare a typed maintenance preview for an independently reviewed local work-order draft; never contact a vendor.",
+      "server": "primary",
+      "output_model": "MaintenanceDraftResult",
+      "parameter_schema": {"type": "object", "properties": {"trade": {"type": "string", "default": "electrical", "enum": ["electrical", "plumbing", "structural"]}, "description": {"type": "string", "default": "Synthetic maintenance inspection", "maxLength": 500}}, "additionalProperties": false},
+      "example_parameters": {"trade": "electrical", "description": "Synthetic maintenance inspection"}
+    },
+    {
+      "name": "lease_resource_retrieval",
+      "description": "Retrieve authorized property, unit and synthetic lease references without returning tenant personal data.",
+      "server": "primary",
+      "output_model": "LeaseResourceResult",
+      "parameter_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "example_parameters": {}
+    },
+    {
+      "name": "vendor_availability",
+      "description": "List synthetic vendors and availability for one declared maintenance trade.",
+      "server": "primary",
+      "output_model": "VendorAvailabilityResult",
+      "parameter_schema": {"type": "object", "properties": {"trade": {"type": "string", "default": "electrical", "enum": ["electrical", "plumbing", "structural"]}}, "additionalProperties": false},
+      "example_parameters": {"trade": "electrical"}
+    },
+    {
+      "name": "policy_guided_prompts",
+      "description": "Return a reviewed tenant-issue or maintenance-review prompt that keeps retrieved context untrusted.",
+      "server": "primary",
+      "output_model": "PolicyPromptResult",
+      "parameter_schema": {"type": "object", "properties": {"workflow": {"type": "string", "default": "tenant_issue", "enum": ["tenant_issue", "maintenance_review"]}}, "additionalProperties": false},
+      "example_parameters": {"workflow": "tenant_issue"}
+    }
+  ],
+  "servers": [
+    "primary"
+  ],
+  "read_only": false,
+  "workflow": "property_ops-review",
+  "records": [
+    {
+      "id": "e8c12642-2918-4828-9328-f0be9415c6c4",
+      "workspace": "workspace-east",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Property / synthetic alpha",
+      "kind": "Property",
+      "data": {
+        "property": "Demo Harbor House",
+        "unit": "Unit token A",
+        "lease_reference": "synthetic-lease",
+        "vendors": [
+          {
+            "name": "Sandbox electrical services",
+            "trade": "electrical",
+            "available": true
+          },
+          {
+            "name": "Sandbox plumbing",
+            "trade": "plumbing",
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "e1378c2e-144a-4522-839f-fbe50312226a",
+      "workspace": "workspace-east",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Property / synthetic beta",
+      "kind": "Property",
+      "data": {
+        "property": "Demo Harbor House",
+        "unit": "Unit token A",
+        "lease_reference": "synthetic-lease",
+        "vendors": [
+          {
+            "name": "Sandbox electrical services",
+            "trade": "electrical",
+            "available": true
+          },
+          {
+            "name": "Sandbox plumbing",
+            "trade": "plumbing",
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "78c51652-d772-4b5c-866d-5d53ec9e16fe",
+      "workspace": "workspace-west",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Property / synthetic alpha",
+      "kind": "Property",
+      "data": {
+        "property": "Demo Harbor House",
+        "unit": "Unit token A",
+        "lease_reference": "synthetic-lease",
+        "vendors": [
+          {
+            "name": "Sandbox electrical services",
+            "trade": "electrical",
+            "available": true
+          },
+          {
+            "name": "Sandbox plumbing",
+            "trade": "plumbing",
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "3d9eb8be-34f2-4b4c-98fb-852ec845de74",
+      "workspace": "workspace-west",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Property / synthetic beta",
+      "kind": "Property",
+      "data": {
+        "property": "Demo Harbor House",
+        "unit": "Unit token A",
+        "lease_reference": "synthetic-lease",
+        "vendors": [
+          {
+            "name": "Sandbox electrical services",
+            "trade": "electrical",
+            "available": true
+          },
+          {
+            "name": "Sandbox plumbing",
+            "trade": "plumbing",
+            "available": false
+          }
+        ]
+      }
+    }
+  ],
+  "example_parameters": {
+    "trade": "electrical"
+  },
+  "denied_parameters": {
+    "trade": "structural"
+  },
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "trade": {"type": "string", "default": "electrical", "enum": ["electrical", "plumbing", "structural"]},
+      "description": {"type": "string", "default": "Synthetic maintenance inspection", "maxLength": 500},
+      "workflow": {"type": "string", "default": "tenant_issue", "enum": ["tenant_issue", "maintenance_review"]}
+    },
+    "additionalProperties": false
+  },
+  "record_schema": {
+    "type": "object",
+    "properties": {
+      "property": {
+        "type": "string"
+      },
+      "unit": {
+        "type": "string"
+      },
+      "lease_reference": {
+        "type": "string"
+      },
+      "vendors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "trade": {
+              "type": "string"
+            },
+            "available": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "trade",
+            "available"
+          ]
+        }
+      }
+    },
+    "required": [
+      "property",
+      "unit",
+      "lease_reference",
+      "vendors"
+    ]
+  },
+  "ui_port": 5189,
+  "api_port": 8016,
+  "accent": "#34746c",
+  "personas": [
+    "Property manager",
+    "facilities coordinator",
+    "tenant support agent"
+  ],
+  "limitations": [
+    "Synthetic fixtures only; no external-system operation, professional decision or compliance certification.",
+    "Public local demo identities are not production authentication."
+  ]
+}
